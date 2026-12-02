@@ -27,10 +27,10 @@ def resolve_extraction_date_params(
     """
     Monta binds de data/competencia para o SQL de cabecalho.
 
-    HRBA (competencia_mes_anterior_ate_dia=5):
-      - dias 1..5: piso = 1o dia do mes anterior; aceita mes atual e anterior
-      - a partir do dia 6: piso = 1o dia do mes atual; so competencia atual
-    Demais unidades: usa dt_* do profile + COMPETENCIA_MES_ATUAL_ONLY.
+    Com competencia_mes_anterior_ate_dia=N (padrao 3):
+      - dias 1..N: piso = 1o dia do mes anterior; aceita mes atual e anterior
+      - a partir do dia N+1: piso = 1o dia do mes atual; so competencia atual
+    Sem grace: usa dt_* do profile + COMPETENCIA_MES_ATUAL_ONLY.
     """
     hoje = hoje or date.today()
     grace = int(getattr(profile, "competencia_mes_anterior_ate_dia", 0) or 0)
@@ -68,7 +68,7 @@ def emissao_na_competencia_permitida(
     profile: ExtractionProfile,
     hoje: date | None = None,
 ) -> tuple[bool, str]:
-    """Valida competencia (mes atual + mes anterior ate o dia de corte no HRBA)."""
+    """Valida competencia (mes atual + mes anterior ate o dia de corte)."""
     hoje = hoje or date.today()
     grace = int(getattr(profile, "competencia_mes_anterior_ate_dia", 0) or 0)
 
@@ -82,7 +82,7 @@ def emissao_na_competencia_permitida(
             if mes_nota == (ant.year, ant.month):
                 return True, ""
             return False, (
-                f"Nota fora da janela HRBA (emissao {dt_emissao.isoformat()}; "
+                f"Nota fora da janela de competencia (emissao {dt_emissao.isoformat()}; "
                 f"ate o dia {grace} aceita {ant.year:04d}-{ant.month:02d} e "
                 f"{hoje.year:04d}-{hoje.month:02d})."
             )

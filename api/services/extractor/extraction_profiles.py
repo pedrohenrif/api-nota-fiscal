@@ -19,8 +19,13 @@ class ExtractionProfile:
     dt_atualizacao_estoque_min: str = DT_ATUALIZACAO_ESTOQUE_MIN
     # pr = fila nf.raw (processor PR); hrba = fila nf.hrba.raw (Tasy->Tasy)
     destino: DestinoIntegracao = "pr"
-    # HRBA: ate este dia do mes, ainda aceita competencia do mes anterior.
+    # Ate este dia do mes corrente, ainda aceita competencia do mes anterior
+    # (ex.: 3 = dias 1..3 do mes novo ainda integram NFs do mes passado).
     competencia_mes_anterior_ate_dia: int = 0
+
+
+# Janela padrao: 3 dias no mes seguinte para arrumar/integrar NFs do mes anterior.
+COMPETENCIA_GRACE_DIAS_PADRAO = 3
 
 
 PROFILES = {
@@ -30,6 +35,7 @@ PROFILES = {
         dt_emissao_min="2024-05-14",
         cd_operacao_nf_in=(1, 39),
         cd_operacao_nf_item_not_in=(33,),
+        competencia_mes_anterior_ate_dia=COMPETENCIA_GRACE_DIAS_PADRAO,
     ),
     "HRAS": ExtractionProfile(
         estabelecimento_nome="HRAS",
@@ -37,6 +43,7 @@ PROFILES = {
         dt_emissao_min="2024-05-14",
         cd_operacao_nf_in=(1, 39),
         cd_operacao_nf_item_not_in=(33,),
+        competencia_mes_anterior_ate_dia=COMPETENCIA_GRACE_DIAS_PADRAO,
     ),
     # HRT — Itaituba
     "HRT": ExtractionProfile(
@@ -45,6 +52,7 @@ PROFILES = {
         dt_emissao_min="2024-05-14",
         cd_operacao_nf_in=(1, 39),
         cd_operacao_nf_item_not_in=(33,),
+        competencia_mes_anterior_ate_dia=COMPETENCIA_GRACE_DIAS_PADRAO,
     ),
     "Ponta Pora": ExtractionProfile(
         estabelecimento_nome="Ponta Pora",
@@ -52,9 +60,9 @@ PROFILES = {
         dt_emissao_min="2024-05-14",
         cd_operacao_nf_in=(1, 39),
         cd_operacao_nf_item_not_in=(33,),
+        competencia_mes_anterior_ate_dia=COMPETENCIA_GRACE_DIAS_PADRAO,
     ),
     # HRBA — SEDE estab 10 -> Tasy HRBA (nao PR)
-    # Ate o dia 5: competencia do mes anterior + atual; depois so mes atual.
     # dt_* abaixo e piso absoluto de seguranca; a janela efetiva e dinamica.
     "HRBA": ExtractionProfile(
         estabelecimento_nome="HRBA",
@@ -64,7 +72,7 @@ PROFILES = {
         cd_operacao_nf_item_not_in=(),
         dt_atualizacao_estoque_min="2024-01-01",
         destino="hrba",
-        competencia_mes_anterior_ate_dia=5,
+        competencia_mes_anterior_ate_dia=COMPETENCIA_GRACE_DIAS_PADRAO,
     ),
 }
 
